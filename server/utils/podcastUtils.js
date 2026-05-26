@@ -217,6 +217,17 @@ function extractEpisodeData(item) {
     episode[cleanKey] = extractFirstArrayItemString(item, key)
   })
 
+  // Podcasting 2.0: <podcast:season name="Season Title">1</podcast:season>
+  // The name attribute provides a human-readable season title; the text content is the season number.
+  const podcastSeasonItem = item['podcast:season']?.[0]
+  if (podcastSeasonItem) {
+    const raw = typeof podcastSeasonItem === 'string' ? podcastSeasonItem : podcastSeasonItem._
+    if (raw && !episode.season) episode.season = raw.trim()
+    episode.seasonName = typeof podcastSeasonItem === 'object' ? (podcastSeasonItem.$?.name || null) : null
+  } else {
+    episode.seasonName = null
+  }
+
   if (episode.subtitle) {
     episode.subtitle = htmlSanitizer.sanitize(episode.subtitle.trim())
   }
@@ -276,6 +287,7 @@ function cleanEpisodeData(data) {
     pubDate: data.pubDate || '',
     episodeType: data.episodeType || '',
     season: data.season || '',
+    seasonName: data.seasonName || null,
     episode: data.episode || '',
     author: data.author || '',
     duration: data.duration || '',

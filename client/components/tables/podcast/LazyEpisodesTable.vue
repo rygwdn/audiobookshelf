@@ -51,6 +51,7 @@
 <script>
 import Vue from 'vue'
 import LazyEpisodeRow from './LazyEpisodeRow.vue'
+import LazySeasonHeader from './LazySeasonHeader.vue'
 
 export default {
   props: {
@@ -81,7 +82,9 @@ export default {
       windowHeight: 0,
       episodesTableOffsetTop: 0,
       episodeRowHeight: 44 * 4, // h-44,
-      currScrollTop: 0
+      currScrollTop: 0,
+      seasons: [],
+      collapsedSeasons: []
     }
   },
   watch: {
@@ -224,6 +227,38 @@ export default {
         if (!this.searchText) return true
         return episode.title?.toLowerCase().includes(this.searchText) || episode.subtitle?.toLowerCase().includes(this.searchText)
       })
+    },
+    groupedDisplayList() {
+      if (this.sortKey !== 'season') return this.episodesList
+
+      // Group episodes by season number
+      const seasonMap = {}
+      for (const episode of this.episodesList) {
+        const key = episode.season || ''
+        if (!seasonMap[key]) seasonMap[key] = []
+        seasonMap[key].push(episode)
+      }
+
+      const seasonNumbers = Object.keys(seasonMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      if (this.sortDesc) seasonNumbers.reverse()
+
+      const result = []
+      for (const seasonNumber of seasonNumbers) {
+        const season = this.seasons.find((s) => s.seasonNumber === seasonNumber)
+        const seasonEpisodes = seasonMap[seasonNumber]
+        const isCollapsed = this.collapsedSeasons.includes(seasonNumber)
+        result.push({
+          type: 'seasonHeader',
+          seasonNumber,
+          seasonName: season?.name || null,
+          episodeCount: seasonEpisodes.length,
+          isCollapsed
+        })
+        if (!isCollapsed) {
+          result.push(...seasonEpisodes)
+        }
+      }
+      return result
     },
     selectedIsFinished() {
       // Find an item that is not finished, if none then all items finished
@@ -394,7 +429,7 @@ export default {
     playEpisode(episode) {
       const queueItems = []
 
-      const episodesInListeningOrder = this.episodesList
+      const episodesInListeningOrder = this.groupedDisplayList.filter((item) => !item.type)
       const episodeIndex = episodesInListeningOrder.findIndex((e) => e.id === episode.id)
       for (let i = episodeIndex; i < episodesInListeningOrder.length; i++) {
         const _episode = episodesInListeningOrder[i]
@@ -453,19 +488,42 @@ export default {
 
       this.episodeIndexesMounted.push(index)
 
+      const item = this.groupedDisplayList[index]
+      if (!item) return
+
       if (this.episodeComponentRefs[index]) {
         const episodeComponent = this.episodeComponentRefs[index]
         episodeEl.appendChild(episodeComponent.$el)
-        if (this.isSelectionMode) {
+        if (item.type !== 'seasonHeader' && this.isSelectionMode) {
           episodeComponent.setSelectionMode(true)
           if (this.selectedEpisodes.some((i) => i.id === episodeComponent.episodeId)) {
             episodeComponent.isSelected = true
           } else {
             episodeComponent.isSelected = false
           }
-        } else {
+        } else if (item.type !== 'seasonHeader') {
           episodeComponent.setSelectionMode(false)
         }
+      } else if (item.type === 'seasonHeader') {
+        const _this = this
+        const ComponentClass = Vue.extend(LazySeasonHeader)
+        const instance = new ComponentClass({
+          propsData: {
+            index,
+            seasonNumber: item.seasonNumber,
+            seasonName: item.seasonName,
+            episodeCount: item.episodeCount,
+            isCollapsed: item.isCollapsed
+          },
+          created() {
+            this.$on('toggle-collapse', (seasonNumber) => {
+              _this.toggleSeasonCollapsed(seasonNumber)
+            })
+          }
+        })
+        this.episodeComponentRefs[index] = instance
+        instance.$mount()
+        episodeEl.appendChild(instance.$el)
       } else {
         const _this = this
         const ComponentClass = Vue.extend(LazyEpisodeRow)
@@ -473,7 +531,7 @@ export default {
           propsData: {
             index,
             libraryItemId: this.libraryItem.id,
-            episode: this.episodesList[index],
+            episode: item,
             sortKey: this.sortKey
           },
           created() {
@@ -506,7 +564,7 @@ export default {
 
         if (this.isSelectionMode) {
           instance.setSelectionMode(true)
-          if (this.selectedEpisodes.some((i) => i.id === this.episodesList[index].id)) {
+          if (this.selectedEpisodes.some((i) => i.id === item.id)) {
             instance.isSelected = true
           }
         }
@@ -564,9 +622,26 @@ export default {
       this.episodesCopy = this.episodes.map((ep) => ({ ...ep }))
       this.init()
     },
+    toggleSeasonCollapsed(seasonNumber) {
+      const idx = this.collapsedSeasons.indexOf(seasonNumber)
+      if (idx >= 0) {
+        this.collapsedSeasons.splice(idx, 1)
+      } else {
+        this.collapsedSeasons.push(seasonNumber)
+      }
+      this.init()
+    },
+    async fetchSeasons() {
+      try {
+        const data = await this.$axios.$get(`/api/podcasts/${this.libraryItem.id}/seasons`)
+        this.seasons = data.seasons || []
+      } catch (err) {
+        console.error('Failed to fetch podcast seasons', err)
+      }
+    },
     init() {
       this.destroyEpisodeComponents()
-      this.totalEpisodes = this.episodesList.length
+      this.totalEpisodes = this.groupedDisplayList.length
 
       const lazyEpisodesTableEl = document.getElementById('lazy-episodes-table')
       this.episodesTableOffsetTop = (lazyEpisodesTableEl?.offsetTop || 0) + 64
@@ -600,6 +675,7 @@ export default {
 
     this.episodesCopy = this.episodes.map((ep) => ({ ...ep }))
     this.initListeners()
+    this.fetchSeasons()
     this.init()
   },
   beforeDestroy() {

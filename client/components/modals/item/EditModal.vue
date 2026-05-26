@@ -124,6 +124,12 @@ export default {
           component: 'modals-item-tabs-schedule',
           mediaType: 'podcast',
           admin: true
+        },
+        {
+          id: 'seasons',
+          title: this.$strings.HeaderSeasons,
+          component: 'modals-item-tabs-seasons',
+          mediaType: 'podcast'
         }
       ]
     },
