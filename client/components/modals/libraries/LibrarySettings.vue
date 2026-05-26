@@ -75,6 +75,17 @@
       <div v-if="isPodcastLibrary" class="p-2 w-full md:w-1/2">
         <ui-dropdown :label="$strings.LabelPodcastSearchRegion" v-model="podcastSearchRegion" :items="$podcastSearchRegionOptions" small class="max-w-72" menu-max-height="200px" @input="formUpdated" />
       </div>
+      <div v-if="isPodcastLibrary" class="p-2 w-full md:w-1/2">
+        <div class="flex items-center">
+          <ui-toggle-switch v-model="podcastEpisodesNewShelfHideFinished" size="sm" @input="formUpdated" />
+          <ui-tooltip :text="$strings.LabelSettingsPodcastEpisodesNewShelfHideFinishedHelp">
+            <p class="pl-4 text-sm">
+              {{ $strings.LabelSettingsPodcastEpisodesNewShelfHideFinished }}
+              <span class="material-symbols icon-text text-sm">info</span>
+            </p>
+          </ui-tooltip>
+        </div>
+      </div>
       <div class="p-2 w-full flex items-center space-x-2 flex-wrap">
         <div>
           <ui-dropdown v-model="markAsFinishedWhen" :items="maskAsFinishedWhenItems" :label="$strings.LabelSettingsLibraryMarkAsFinishedWhen" small class="w-72 min-w-72 text-sm" menu-max-height="200px" @input="markAsFinishedWhenChanged" />
@@ -113,6 +124,7 @@ export default {
       hideSingleBookSeries: false,
       onlyShowLaterBooksInContinueSeries: false,
       podcastSearchRegion: 'us',
+      podcastEpisodesNewShelfHideFinished: false,
       markAsFinishedWhen: 'timeRemaining',
       markAsFinishedValue: 10
     }
@@ -171,6 +183,7 @@ export default {
           hideSingleBookSeries: !!this.hideSingleBookSeries,
           onlyShowLaterBooksInContinueSeries: !!this.onlyShowLaterBooksInContinueSeries,
           podcastSearchRegion: this.podcastSearchRegion,
+          podcastEpisodesNewShelfHideFinished: !!this.podcastEpisodesNewShelfHideFinished,
           markAsFinishedTimeRemaining: markAsFinishedTimeRemaining,
           markAsFinishedPercentComplete: markAsFinishedPercentComplete
         }
@@ -189,6 +202,7 @@ export default {
       this.hideSingleBookSeries = !!this.librarySettings.hideSingleBookSeries
       this.onlyShowLaterBooksInContinueSeries = !!this.librarySettings.onlyShowLaterBooksInContinueSeries
       this.podcastSearchRegion = this.librarySettings.podcastSearchRegion || 'us'
+      this.podcastEpisodesNewShelfHideFinished = !!this.librarySettings.podcastEpisodesNewShelfHideFinished
       this.markAsFinishedWhen = this.librarySettings.markAsFinishedTimeRemaining ? 'timeRemaining' : 'percentComplete'
       if (!this.librarySettings.markAsFinishedTimeRemaining && !this.librarySettings.markAsFinishedPercentComplete) {
         this.markAsFinishedWhen = 'timeRemaining'
