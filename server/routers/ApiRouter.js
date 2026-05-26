@@ -24,6 +24,7 @@ const FileSystemController = require('../controllers/FileSystemController')
 const AuthorController = require('../controllers/AuthorController')
 const SessionController = require('../controllers/SessionController')
 const PodcastController = require('../controllers/PodcastController')
+const PodcastSeasonController = require('../controllers/PodcastSeasonController')
 const NotificationController = require('../controllers/NotificationController')
 const EmailController = require('../controllers/EmailController')
 const SearchController = require('../controllers/SearchController')
@@ -253,6 +254,10 @@ class ApiRouter {
     this.router.get('/podcasts/:id/episode/:episodeId', PodcastController.middleware.bind(this), PodcastController.getEpisode.bind(this))
     this.router.patch('/podcasts/:id/episode/:episodeId', PodcastController.middleware.bind(this), PodcastController.updateEpisode.bind(this))
     this.router.delete('/podcasts/:id/episode/:episodeId', PodcastController.middleware.bind(this), PodcastController.removeEpisode.bind(this))
+    this.router.get('/podcasts/:id/seasons', PodcastController.middleware.bind(this), PodcastSeasonController.getSeasons.bind(this))
+    this.router.post('/podcasts/:id/seasons', PodcastController.middleware.bind(this), PodcastSeasonController.createSeason.bind(this))
+    this.router.patch('/podcasts/:id/seasons/:seasonId', PodcastController.middleware.bind(this), PodcastSeasonController.seasonMiddleware.bind(this), PodcastSeasonController.updateSeason.bind(this))
+    this.router.delete('/podcasts/:id/seasons/:seasonId', PodcastController.middleware.bind(this), PodcastSeasonController.seasonMiddleware.bind(this), PodcastSeasonController.deleteSeason.bind(this))
 
     //
     // Notification Routes (Admin and up)

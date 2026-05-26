@@ -206,6 +206,15 @@ class PodcastManager {
 
     const podcastEpisode = await Database.podcastEpisodeModel.createFromRssPodcastEpisode(this.currentDownload.rssPodcastEpisode, libraryItem.media.id, audioFile)
 
+    // Auto-create a PodcastSeason record when a new season number is encountered.
+    // If the feed provides a podcast:season name attribute, use it on creation only
+    // (never overwrite a name the user has already set).
+    if (podcastEpisode.season) {
+      await Database.podcastSeasonModel.findOrCreateBySeasonNumberAndPodcast(podcastEpisode.season, libraryItem.media.id, this.currentDownload.rssPodcastEpisode.seasonName || null).catch((err) => {
+        Logger.warn(`[PodcastManager] Failed to find or create PodcastSeason for season "${podcastEpisode.season}"`, err)
+      })
+    }
+
     libraryItem.libraryFiles.push(libraryFile.toJSON())
     // Re-calculating library item size because this wasnt being updated properly for podcasts in v2.20.0 and below
     let libraryItemSize = 0

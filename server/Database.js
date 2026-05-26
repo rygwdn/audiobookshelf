@@ -97,14 +97,14 @@ class Database {
     return this.models.podcastEpisode
   }
 
+  /** @type {typeof import('./models/PodcastSeason')} */
+  get podcastSeasonModel() {
+    return this.models.podcastSeason
+  }
+
   /** @type {typeof import('./models/LibraryItem')} */
   get libraryItemModel() {
     return this.models.libraryItem
-  }
-
-  /** @type {typeof import('./models/PodcastEpisode')} */
-  get podcastEpisodeModel() {
-    return this.models.podcastEpisode
   }
 
   /** @type {typeof import('./models/MediaProgress')} */
@@ -328,6 +328,7 @@ class Database {
     require('./models/Book').init(this.sequelize)
     require('./models/Podcast').init(this.sequelize)
     require('./models/PodcastEpisode').init(this.sequelize)
+    require('./models/PodcastSeason').init(this.sequelize)
     require('./models/LibraryItem').init(this.sequelize)
     require('./models/MediaProgress').init(this.sequelize)
     require('./models/Series').init(this.sequelize)
