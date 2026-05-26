@@ -251,9 +251,10 @@ module.exports = {
    * @param {number} limit
    * @param {number} offset
    * @param {boolean} isHomePage for home page shelves
+   * @param {boolean} excludeFinished exclude finished episodes (used by Newest Episodes shelf)
    * @returns {Promise<{ libraryItems: import('../../models/LibraryItem')[], count: number }>}
    */
-  async getFilteredPodcastEpisodes(libraryId, user, filterGroup, filterValue, sortBy, sortDesc, limit, offset, isHomePage = false) {
+  async getFilteredPodcastEpisodes(libraryId, user, filterGroup, filterValue, sortBy, sortDesc, limit, offset, isHomePage = false, excludeFinished = false) {
     if (sortBy === 'progress' && filterGroup !== 'progress') {
       Logger.warn('Cannot sort podcast episodes by progress without filtering by progress')
       sortBy = 'createdAt'
@@ -295,6 +296,16 @@ module.exports = {
     } else if (filterGroup === 'recent') {
       podcastEpisodeWhere['createdAt'] = {
         [Sequelize.Op.gte]: new Date(new Date() - 60 * 24 * 60 * 60 * 1000) // 60 days ago
+      }
+      if (excludeFinished) {
+        podcastEpisodeIncludes.push({
+          model: Database.mediaProgressModel,
+          where: { userId: user.id },
+          required: false,
+          attributes: ['isFinished']
+        })
+        // NULL = no progress record (never started), false = started but not finished
+        podcastEpisodeWhere[Sequelize.Op.or] = [{ '$mediaProgresses.isFinished$': null }, { '$mediaProgresses.isFinished$': false }]
       }
     }
 
