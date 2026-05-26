@@ -331,7 +331,8 @@ export default {
         subtitle: this.mediaMetadata.title,
         caption: episode.publishedAt ? this.$getString('LabelPublishedDate', [this.$formatDate(episode.publishedAt, this.dateFormat)]) : this.$strings.LabelUnknownPublishDate,
         duration: episode.audioFile.duration || null,
-        coverPath: this.media.coverPath || null
+        coverPath: this.media.coverPath || null,
+        episodeImageURL: episode.imageURL || null
       }
       this.$store.commit('addItemToQueue', queueItem)
     },
@@ -408,7 +409,8 @@ export default {
             subtitle: this.mediaMetadata.title,
             caption: _episode.publishedAt ? this.$getString('LabelPublishedDate', [this.$formatDate(_episode.publishedAt, this.dateFormat)]) : this.$strings.LabelUnknownPublishDate,
             duration: _episode.audioFile.duration || null,
-            coverPath: this.media.coverPath || null
+            coverPath: this.media.coverPath || null,
+            episodeImageURL: _episode.imageURL || null
           })
         }
       }
