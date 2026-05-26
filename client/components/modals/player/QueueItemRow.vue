@@ -55,6 +55,7 @@ export default {
       return this.item.coverPath
     },
     coverUrl() {
+      if (this.item.episodeImageURL) return this.item.episodeImageURL
       if (!this.coverPath) return this.$store.getters['globals/getPlaceholderCoverSrc']
       return this.$store.getters['globals/getLibraryItemCoverSrcById'](this.libraryItemId)
     },

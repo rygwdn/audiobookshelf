@@ -31,6 +31,8 @@ class PodcastEpisode extends Model {
     /** @type {string} */
     this.pubDate
     /** @type {string} */
+    this.imageURL
+    /** @type {string} */
     this.enclosureURL
     /** @type {BigInt} */
     this.enclosureSize
@@ -68,6 +70,7 @@ class PodcastEpisode extends Model {
       subtitle: rssPodcastEpisode.subtitle,
       description: rssPodcastEpisode.description,
       pubDate: rssPodcastEpisode.pubDate,
+      imageURL: rssPodcastEpisode.image || null,
       enclosureURL: rssPodcastEpisode.enclosure?.url || null,
       enclosureSize: rssPodcastEpisode.enclosure?.length || null,
       enclosureType: rssPodcastEpisode.enclosure?.type || null,
@@ -110,6 +113,7 @@ class PodcastEpisode extends Model {
         subtitle: DataTypes.STRING(1000),
         description: DataTypes.TEXT,
         pubDate: DataTypes.STRING,
+        imageURL: DataTypes.STRING,
         enclosureURL: DataTypes.STRING,
         enclosureSize: DataTypes.BIGINT,
         enclosureType: DataTypes.STRING,
@@ -217,6 +221,7 @@ class PodcastEpisode extends Model {
       subtitle: this.subtitle,
       description: this.description,
       enclosure,
+      imageURL: this.imageURL || null,
       guid: this.extraData?.guid || null,
       pubDate: this.pubDate,
       chapters: structuredClone(this.chapters),
